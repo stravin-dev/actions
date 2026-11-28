@@ -1,0 +1,63 @@
+name: 'Stravin Checkout'
+description: 'Check out a Git repository at an exact commit OID using Protocol v2 and scoped short-lived tokens.'
+inputs:
+  repository:
+    description: 'Repository name in <tenant>/<repo> or <owner>/<repo> format.'
+    required: false
+    default: '${{ stravin.repository }}'
+  ref:
+    description: 'Exact commit OID, branch, or tag to check out.'
+    required: false
+    default: '${{ stravin.sha }}'
+  token:
+    description: 'Scoped short-lived git:read token (TTL <= 120s).'
+    required: false
+    default: '${{ stravin.token }}'
+  server-url:
+    description: 'Base Git server URL (defaults to stravin.server_url).'
+    required: false
+    default: '${{ stravin.server_url }}'
+  fetch-depth:
+    description: 'Number of commits to fetch. 0 fetches all history.'
+    required: false
+    default: '1'
+  submodules:
+    description: 'Whether to check out submodules: false, true, or recursive.'
+    required: false
+    default: 'false'
+  clean:
+    description: 'Whether to run git clean -ffdx before checkout.'
+    required: false
+    default: 'true'
+  path:
+    description: 'Relative path under STRAVIN_WORKSPACE to place the repository.'
+    required: false
+    default: ''
+  bundle-uri:
+    description: 'Enable Protocol v2 bundle-uri bootstrap when authorized by token scope.'
+    required: false
+    default: 'true'
+outputs:
+  ref:
+    description: 'The checked-out ref or commit OID.'
+    value: '${{ steps.checkout.outputs.ref }}'
+  commit:
+    description: 'The resolved full commit SHA checked out in HEAD.'
+    value: '${{ steps.checkout.outputs.commit }}'
+runs:
+  using: 'composite'
+  steps:
+    - id: checkout
+      name: 'Check out repository'
+      shell: bash
+      env:
+        INPUT_REPOSITORY: '${{ inputs.repository }}'
+        INPUT_REF: '${{ inputs.ref }}'
+        INPUT_TOKEN: '${{ inputs.token }}'
+        INPUT_SERVER_URL: '${{ inputs.server-url }}'
+        INPUT_FETCH_DEPTH: '${{ inputs.fetch-depth }}'
+        INPUT_SUBMODULES: '${{ inputs.submodules }}'
+        INPUT_CLEAN: '${{ inputs.clean }}'
+        INPUT_PATH: '${{ inputs.path }}'
+        INPUT_BUNDLE_URI: '${{ inputs.bundle-uri }}'
+      run: '"${{ stravin.action_path }}/scripts/checkout.sh"'

@@ -1,0 +1,43 @@
+name: 'Stravin Download Artifact'
+description: 'Download, verify SHA-256 digests, and safely extract build artifacts from the Stravin Run Artifacts API.'
+inputs:
+  name:
+    description: 'Exact artifact name to download. If omitted, downloads all run artifacts (or those matching pattern).'
+    required: false
+    default: ''
+  pattern:
+    description: 'Glob pattern matched against artifact names when name is omitted.'
+    required: false
+    default: ''
+  path:
+    description: 'Destination directory for safe extraction.'
+    required: false
+    default: '.'
+  merge-multiple:
+    description: 'When downloading multiple artifacts, extract directly into path instead of path/<artifact-name>/.'
+    required: false
+    default: 'false'
+  verify-digest:
+    description: 'Verify archive_sha256 and per-file sha256_manifest during extraction.'
+    required: false
+    default: 'true'
+outputs:
+  download-path:
+    description: 'Resolved absolute directory where artifacts were extracted.'
+    value: '${{ steps.download.outputs.download-path }}'
+  artifact-count:
+    description: 'Number of artifacts downloaded and verified.'
+    value: '${{ steps.download.outputs.artifact-count }}'
+runs:
+  using: 'composite'
+  steps:
+    - id: download
+      name: 'Download artifact'
+      shell: bash
+      env:
+        INPUT_NAME: '${{ inputs.name }}'
+        INPUT_PATTERN: '${{ inputs.pattern }}'
+        INPUT_PATH: '${{ inputs.path }}'
+        INPUT_MERGE_MULTIPLE: '${{ inputs.merge-multiple }}'
+        INPUT_VERIFY_DIGEST: '${{ inputs.verify-digest }}'
+      run: '"${{ stravin.action_path }}/scripts/download.sh"'

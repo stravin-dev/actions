@@ -1,0 +1,38 @@
+name: 'Stravin Setup Go'
+description: 'Install and select a pinned Go toolchain with SHA-256 verification and STRAVIN_PATH/STRAVIN_ENV exports.'
+inputs:
+  go-version:
+    description: 'Exact or minor Go version to install (e.g. 1.24.2 or 1.24).'
+    required: false
+    default: ''
+  go-version-file:
+    description: 'Path to go.mod, go.work, .tool-versions, or .go-version file.'
+    required: false
+    default: ''
+  cache:
+    description: 'Enable Go module and build cache environment configuration.'
+    required: false
+    default: 'true'
+  architecture:
+    description: 'Target CPU architecture (defaults to host architecture).'
+    required: false
+    default: ''
+outputs:
+  go-version:
+    description: 'Resolved Go version installed.'
+    value: '${{ steps.setup.outputs.go-version }}'
+  goroot:
+    description: 'Resolved GOROOT directory.'
+    value: '${{ steps.setup.outputs.goroot }}'
+runs:
+  using: 'composite'
+  steps:
+    - id: setup
+      name: 'Install and configure Go'
+      shell: bash
+      env:
+        INPUT_GO_VERSION: '${{ inputs.go-version }}'
+        INPUT_GO_VERSION_FILE: '${{ inputs.go-version-file }}'
+        INPUT_CACHE: '${{ inputs.cache }}'
+        INPUT_ARCHITECTURE: '${{ inputs.architecture }}'
+      run: '"${{ stravin.action_path }}/scripts/setup-go.sh"'

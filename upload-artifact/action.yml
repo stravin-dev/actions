@@ -1,0 +1,54 @@
+name: 'Stravin Upload Artifact'
+description: 'Archive and upload build artifacts via the Stravin Run presigned multipart Artifacts API.'
+inputs:
+  name:
+    description: 'Artifact name unique within the run ([A-Za-z0-9._-]{1,128}).'
+    required: true
+  path:
+    description: 'File, directory, or newline-delimited glob patterns (supports ! exclusions).'
+    required: true
+  if-no-files-found:
+    description: 'Behavior when path matches zero files: warn, error, or ignore.'
+    required: false
+    default: 'warn'
+  retention-days:
+    description: 'Days to retain artifact before garbage collection.'
+    required: false
+    default: '90'
+  compression-level:
+    description: 'Zstd compression level (1-19; 0 disables compression).'
+    required: false
+    default: '3'
+  include-hidden-files:
+    description: 'Include dotfiles and dot-directories matching glob patterns.'
+    required: false
+    default: 'false'
+  overwrite:
+    description: 'Replace an existing artifact with the same name in the current run.'
+    required: false
+    default: 'false'
+outputs:
+  artifact-id:
+    description: 'Created art_<ulid> artifact identifier.'
+    value: '${{ steps.upload.outputs.artifact-id }}'
+  artifact-digest:
+    description: 'sha256:<hex> digest of the finalized archive.'
+    value: '${{ steps.upload.outputs.artifact-digest }}'
+  artifact-bytes:
+    description: 'Final compressed byte size stored.'
+    value: '${{ steps.upload.outputs.artifact-bytes }}'
+runs:
+  using: 'composite'
+  steps:
+    - id: upload
+      name: 'Upload artifact'
+      shell: bash
+      env:
+        INPUT_NAME: '${{ inputs.name }}'
+        INPUT_PATH: '${{ inputs.path }}'
+        INPUT_IF_NO_FILES_FOUND: '${{ inputs.if-no-files-found }}'
+        INPUT_RETENTION_DAYS: '${{ inputs.retention-days }}'
+        INPUT_COMPRESSION_LEVEL: '${{ inputs.compression-level }}'
+        INPUT_INCLUDE_HIDDEN_FILES: '${{ inputs.include-hidden-files }}'
+        INPUT_OVERWRITE: '${{ inputs.overwrite }}'
+      run: '"${{ stravin.action_path }}/scripts/upload.sh"'
