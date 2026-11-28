@@ -1,0 +1,46 @@
+name: 'Stravin Cache'
+description: 'Branch-scoped build cache restore and save using tar.zst archives over the Stravin Run Cache API.'
+inputs:
+  path:
+    description: 'Directories or files (newline-delimited) to cache and restore.'
+    required: true
+  key:
+    description: 'Exact primary cache key (max 512 bytes; commas forbidden).'
+    required: true
+  restore-keys:
+    description: 'Ordered fallback key prefixes evaluated when key misses.'
+    required: false
+    default: ''
+  lookup-only:
+    description: 'Check cache existence without downloading or saving.'
+    required: false
+    default: 'false'
+  fail-on-cache-miss:
+    description: 'Fail the step if neither key nor restore-keys hits.'
+    required: false
+    default: 'false'
+  compression-level:
+    description: 'Zstd compression level (1-19).'
+    required: false
+    default: '3'
+outputs:
+  cache-hit:
+    description: '"true" on exact key match; "false" on restore-key match or miss.'
+    value: '${{ steps.restore.outputs.cache-hit }}'
+  cache-matched-key:
+    description: 'Exact key of the restored cache entry (empty string on miss).'
+    value: '${{ steps.restore.outputs.cache-matched-key }}'
+runs:
+  using: 'composite'
+  steps:
+    - id: restore
+      name: 'Restore cache'
+      shell: bash
+      env:
+        INPUT_PATH: '${{ inputs.path }}'
+        INPUT_KEY: '${{ inputs.key }}'
+        INPUT_RESTORE_KEYS: '${{ inputs.restore-keys }}'
+        INPUT_LOOKUP_ONLY: '${{ inputs.lookup-only }}'
+        INPUT_FAIL_ON_CACHE_MISS: '${{ inputs.fail-on-cache-miss }}'
+        INPUT_COMPRESSION_LEVEL: '${{ inputs.compression-level }}'
+      run: '"${{ stravin.action_path }}/scripts/restore.sh"'

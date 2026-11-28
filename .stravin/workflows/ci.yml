@@ -1,0 +1,16 @@
+name: Validate Stravin Actions
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: [linux-amd64]
+    steps:
+      - name: Check out repository
+        uses: stravin-dev/actions/checkout@v1
+
+      - name: Run action validation suite
+        run: ./scripts/validate.sh

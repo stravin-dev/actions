@@ -1,0 +1,38 @@
+name: 'Stravin Setup Python'
+description: 'Install and select a pinned Python toolchain and export PATH via STRAVIN_PATH.'
+inputs:
+  python-version:
+    description: 'Exact or minor Python version to install (e.g. 3.13.2 or 3.13).'
+    required: false
+    default: ''
+  python-version-file:
+    description: 'Path to .python-version, .tool-versions, or pyproject.toml.'
+    required: false
+    default: ''
+  cache:
+    description: 'Configure pip/uv cache directory via STRAVIN_ENV.'
+    required: false
+    default: 'true'
+  architecture:
+    description: 'Target CPU architecture (defaults to host architecture).'
+    required: false
+    default: ''
+outputs:
+  python-version:
+    description: 'Resolved Python version configured.'
+    value: '${{ steps.setup.outputs.python-version }}'
+  python-path:
+    description: 'Resolved Python executable path.'
+    value: '${{ steps.setup.outputs.python-path }}'
+runs:
+  using: 'composite'
+  steps:
+    - id: setup
+      name: 'Install and configure Python'
+      shell: bash
+      env:
+        INPUT_PYTHON_VERSION: '${{ inputs.python-version }}'
+        INPUT_PYTHON_VERSION_FILE: '${{ inputs.python-version-file }}'
+        INPUT_CACHE: '${{ inputs.cache }}'
+        INPUT_ARCHITECTURE: '${{ inputs.architecture }}'
+      run: '"${{ stravin.action_path }}/scripts/setup-python.sh"'

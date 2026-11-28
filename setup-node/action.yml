@@ -1,0 +1,43 @@
+name: 'Stravin Setup Node'
+description: 'Install and select a pinned Node.js toolchain on demand with SHASUMS256 verification and STRAVIN_PATH export.'
+inputs:
+  node-version:
+    description: 'Exact or major Node.js version to install (e.g. 22.14.0 or 22).'
+    required: false
+    default: ''
+  node-version-file:
+    description: 'Path to .nvmrc, .node-version, .tool-versions, or package.json.'
+    required: false
+    default: ''
+  package-manager:
+    description: 'Package manager to configure: npm, pnpm, or yarn.'
+    required: false
+    default: 'npm'
+  cache:
+    description: 'Configure package manager cache directory via STRAVIN_ENV.'
+    required: false
+    default: 'true'
+  architecture:
+    description: 'Target CPU architecture (defaults to host architecture).'
+    required: false
+    default: ''
+outputs:
+  node-version:
+    description: 'Resolved Node.js version installed.'
+    value: '${{ steps.setup.outputs.node-version }}'
+  node-path:
+    description: 'Resolved Node.js installation directory.'
+    value: '${{ steps.setup.outputs.node-path }}'
+runs:
+  using: 'composite'
+  steps:
+    - id: setup
+      name: 'Install and configure Node.js'
+      shell: bash
+      env:
+        INPUT_NODE_VERSION: '${{ inputs.node-version }}'
+        INPUT_NODE_VERSION_FILE: '${{ inputs.node-version-file }}'
+        INPUT_PACKAGE_MANAGER: '${{ inputs.package-manager }}'
+        INPUT_CACHE: '${{ inputs.cache }}'
+        INPUT_ARCHITECTURE: '${{ inputs.architecture }}'
+      run: '"${{ stravin.action_path }}/scripts/setup-node.sh"'
